@@ -1,0 +1,8 @@
+# 僅忽略本機測試產生的圖表（v1.0 倉庫已提交 logs/results.jsonl、logs/summary.json）
+logs/charts/
+certs/*.key
+certs/*.crt
+certs/*.csr
+certs/*.srl
+__pycache__/
+*.pyc

@@ -1,0 +1,142 @@
+version: "3.9"
+
+networks:
+  e2_net:
+    driver: bridge
+
+# 共用環境變數（v1.1 防禦 / TLS 由外部注入，預設關閉以相容 v1.0）
+x-common-env: &common-env
+  ENABLE_V11_DEFENSE: ${ENABLE_V11_DEFENSE:-0}
+  ENABLE_TLS: ${ENABLE_TLS:-0}
+  CERT_DIR: /app/certs
+
+services:
+  ric:
+    build:
+      context: .
+      dockerfile: Near-RT_RIC/Dockerfile
+    container_name: near_rt_ric
+    networks:
+      - e2_net
+    ports:
+      - "36421:36421"
+    environment: *common-env
+    volumes:
+      - ./certs:/app/certs:ro
+
+  interceptor:
+    build:
+      context: .
+      dockerfile: FSM_Interceptor/Dockerfile
+    container_name: FSM_Interceptor
+    networks:
+      - e2_net
+    ports:
+      - "36422:36422"
+    depends_on:
+      - ric
+    environment: *common-env
+    volumes:
+      - ./logs:/app/logs
+      - ./certs:/app/certs:ro
+
+  xapp_normal:
+    build:
+      context: .
+      dockerfile: XApp/Dockerfile
+    container_name: XApp_Normal
+    networks:
+      - e2_net
+    environment:
+      <<: *common-env
+      MODE: Normal
+    depends_on:
+      - interceptor
+    volumes:
+      - ./certs:/app/certs:ro
+
+  xapp_malicious:
+    build:
+      context: .
+      dockerfile: XApp/Dockerfile
+    container_name: XApp_Malicious
+    networks:
+      - e2_net
+    environment:
+      <<: *common-env
+      MODE: Malicious
+    depends_on:
+      - interceptor
+    profiles:
+      - attack
+    volumes:
+      - ./certs:/app/certs:ro
+
+  # ── v1.1 延伸攻擊（attack-ext profile）────────────────────────────────────
+  xapp_replay:
+    build:
+      context: .
+      dockerfile: XApp/Dockerfile
+    container_name: XApp_Replay
+    networks:
+      - e2_net
+    environment:
+      <<: *common-env
+      MODE: Replay
+    depends_on:
+      - interceptor
+    profiles:
+      - attack-ext
+    volumes:
+      - ./certs:/app/certs:ro
+
+  xapp_slow_exhaust:
+    build:
+      context: .
+      dockerfile: XApp/Dockerfile
+    container_name: XApp_SlowExhaust
+    networks:
+      - e2_net
+    environment:
+      <<: *common-env
+      MODE: SlowExhaust
+    depends_on:
+      - interceptor
+    profiles:
+      - attack-ext
+    volumes:
+      - ./certs:/app/certs:ro
+
+  xapp_unauthorized_sub:
+    build:
+      context: .
+      dockerfile: XApp/Dockerfile
+    container_name: XApp_UnauthorizedSub
+    networks:
+      - e2_net
+    environment:
+      <<: *common-env
+      MODE: UnauthorizedSub
+    depends_on:
+      - interceptor
+    profiles:
+      - attack-ext
+    volumes:
+      - ./certs:/app/certs:ro
+
+  xapp_anomaly_kpi:
+    build:
+      context: .
+      dockerfile: XApp/Dockerfile
+    container_name: XApp_AnomalyKpi
+    networks:
+      - e2_net
+    environment:
+      <<: *common-env
+      MODE: AnomalyKpi
+    depends_on:
+      - interceptor
+    profiles:
+      - attack-ext
+    volumes:
+      - ./certs:/app/certs:ro

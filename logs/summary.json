@@ -1,0 +1,57 @@
+{
+  "generated_at": 1779821112.6487243,
+  "total": 160,
+  "allowed": 79,
+  "blocked": 81,
+  "block_rate": 0.50625,
+  "avg_latency_ms": 0.20913034677505493,
+  "by_type": {
+    "E2SetupRequest": {
+      "total": 57,
+      "blocked": 2
+    },
+    "RICsubscriptionRequest": {
+      "total": 14,
+      "blocked": 8
+    },
+    "RICindication": {
+      "total": 75,
+      "blocked": 59
+    },
+    "RICcontrolRequest": {
+      "total": 1,
+      "blocked": 0
+    },
+    "ResetRequest": {
+      "total": 1,
+      "blocked": 0
+    },
+    "MalformedPacket": {
+      "total": 3,
+      "blocked": 3
+    },
+    "Unknown": {
+      "total": 2,
+      "blocked": 2
+    },
+    "FAKE_CONTROL_OVERRIDE": {
+      "total": 1,
+      "blocked": 1
+    },
+    "SessionLimit": {
+      "total": 6,
+      "blocked": 6
+    }
+  },
+  "by_reason": {
+    "fsm_violation": 25,
+    "rate_limit": 30,
+    "malformed": 3,
+    "unauthorized_ran_function": 6,
+    "anomaly_kpi": 6,
+    "unauthorized_action_type": 2,
+    "replay_stale_timestamp": 2,
+    "replay_duplicate_seq": 1,
+    "session_limit": 6
+  }
+}
